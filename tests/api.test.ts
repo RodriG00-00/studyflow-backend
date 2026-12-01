@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import request from "supertest";
-import { app } from "../src/app";
+import { app } from "../src/application";
 
 describe("API StudyFlow", () => {
   it("reports the API health without authentication", async () => {

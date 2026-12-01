@@ -1,4 +1,4 @@
-import { app } from "./app";
+import { app } from "./application";
 import { env } from "./config/env";
 
 if (env.NODE_ENV !== "production") {
