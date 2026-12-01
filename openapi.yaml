@@ -1,0 +1,147 @@
+openapi: 3.1.0
+info:
+  title: StudyFlow API
+  version: 1.0.0
+  description: API REST autenticada para organização de estudos.
+servers:
+  - url: http://localhost:3001/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      security: []
+      summary: Estado básico da API
+      responses:
+        "200":
+          description: Serviço disponível
+  /subjects:
+    get:
+      summary: Lista matérias do usuário
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+        - in: query
+          name: search
+          schema: { type: string }
+      responses:
+        "200": { description: Lista paginada }
+        "401": { description: Token ausente ou inválido }
+    post:
+      summary: Cria matéria
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, color, difficulty, weekly_goal_minutes]
+              properties:
+                name: { type: string, maxLength: 120 }
+                description: { type: [string, "null"] }
+                color: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }
+                difficulty: { type: string, enum: [easy, medium, hard] }
+                weekly_goal_minutes: { type: integer, minimum: 0 }
+      responses:
+        "201": { description: Matéria criada }
+        "422": { description: Validação falhou }
+  /subjects/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      summary: Consulta matéria
+      responses:
+        "200": { description: Matéria encontrada }
+        "404": { description: Não encontrada }
+    put:
+      summary: Atualiza matéria
+      responses:
+        "200": { description: Matéria atualizada }
+    delete:
+      summary: Exclui matéria
+      responses:
+        "204": { description: Excluída }
+  /tasks:
+    get:
+      summary: Lista tarefas do usuário
+      responses:
+        "200": { description: Lista paginada }
+    post:
+      summary: Cria tarefa
+      responses:
+        "201": { description: Tarefa criada }
+  /tasks/{id}/status:
+    patch:
+      summary: Atualiza status de tarefa
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Status alterado }
+  /study-plans:
+    get:
+      summary: Lista planos
+      responses:
+        "200": { description: Lista paginada }
+    post:
+      summary: Cria plano
+      responses:
+        "201": { description: Plano criado }
+  /schedule:
+    get:
+      summary: Lista horários semanais
+      responses:
+        "200": { description: Lista paginada }
+    post:
+      summary: Cria horário
+      responses:
+        "201": { description: Horário criado }
+  /study-sessions:
+    get:
+      summary: Lista sessões de estudo
+      responses:
+        "200": { description: Lista paginada }
+    post:
+      summary: Registra sessão
+      responses:
+        "201": { description: Sessão registrada }
+  /dashboard/summary:
+    get:
+      summary: Retorna indicadores agregados do estudante
+      responses:
+        "200": { description: Indicadores reais do usuário }
+  /dashboard/study-hours:
+    get:
+      summary: Retorna minutos por dia
+      responses:
+        "200": { description: Série temporal }
+  /dashboard/subject-performance:
+    get:
+      summary: Retorna tempo por matéria
+      responses:
+        "200": { description: Distribuição de sessões }
+  /dashboard/task-statistics:
+    get:
+      summary: Retorna contagem por status de tarefa
+      responses:
+        "200": { description: Estatísticas de tarefas }
+  /dashboard/goals:
+    get:
+      summary: Retorna metas e sessões do usuário
+      responses:
+        "200": { description: Metas e progresso disponíveis }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
