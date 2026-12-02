@@ -25,13 +25,53 @@ function table(req: Request, resource: Resource): Query {
   return req.supabase.from(resource) as unknown as Query;
 }
 
-function check(error: { code?: string; message: string } | null) {
+
+function check(
+  error: {
+    code?: string;
+    message: string;
+    details?: string;
+    hint?: string;
+  } | null
+) {
   if (!error) return;
-  if (error.code === "PGRST116") throw new HttpError(404, "Registro não encontrado.");
-  if (error.code === "23505" || error.code === "23P01") throw new HttpError(409, "O registro conflita com dados existentes.");
-  if (error.code === "23503" || error.code === "23514") throw new HttpError(422, "Relacionamento ou valor inválido.");
-  throw new HttpError(400, "Não foi possível concluir a operação.");
+
+  // Erro de registro não encontrado.
+  if (error.code === "PGRST116") {
+    throw new HttpError(404, "Registro não encontrado.");
+  }
+
+  // Conflito com dados existentes.
+  if (error.code === "23505" || error.code === "23P01") {
+    throw new HttpError(
+      409,
+      "O registro conflita com dados existentes."
+    );
+  }
+
+  // Relacionamento ou valor inválido.
+  if (error.code === "23503" || error.code === "23514") {
+    throw new HttpError(
+      422,
+      "Relacionamento ou valor inválido."
+    );
+  }
+
+  // Registra a causa real nos logs do backend.
+  console.error("Erro retornado pelo Supabase:", {
+    code: error.code,
+    message: error.message,
+    details: error.details,
+    hint: error.hint,
+  });
+
+  // Não expõe detalhes internos ao usuário.
+  throw new HttpError(
+    500,
+    "Erro interno ao consultar ou modificar os dados."
+  );
 }
+
 
 export async function list(req: Request, resource: Resource) {
   const parsed = z.object({
